@@ -93,4 +93,17 @@ stock.forEach((s,i)=>{
 });
 document.querySelector('.awning').append(...Array.from({length:17},()=>document.createElement('i')));
 document.querySelector('#back').onclick=()=>fittingRoom.close();
+</script><audio id="song" src="sweater-weather.mp3" loop preload="none"></audio>
+<button id="music" type="button" style="position:fixed;top:8px;right:8px;z-index:5;background:#fff7e5;color:#473d35;border:1px solid #ab9987;border-radius:18px;padding:7px 12px;cursor:pointer">♫ Play music</button>
+<script>
+const song=document.querySelector('#song'),music=document.querySelector('#music');
+song.volume=.35;
+function playSong(){song.play().catch(()=>{music.textContent='♫ Retry music'})}
+song.onplaying=()=>{music.textContent='♫ Mute music'};
+song.onpause=()=>{music.textContent='♫ Play music'};
+music.onclick=()=>{if(song.paused)playSong();else song.pause()};
+document.addEventListener('click',event=>{if(!event.composedPath().includes(music))playSong()},{capture:true,once:true});
+// Keep the control accessible inside the shop fitting room.
+const room=document.querySelector('dialog');
+if(room)new MutationObserver(()=>{(room.open?room:document.body).append(music)}).observe(room,{attributes:true,attributeFilter:['open']});
 </script></body></html>
