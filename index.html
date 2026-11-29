@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#244a38">
+<title>The Little Sweater Shop ♡</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#244a38;--cream:#fff6df;--wine:#893e46;--ink:#343d30;--mono:"Courier Prime","Courier New",monospace}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:32px 16px;background:#d7e1cd;background-image:repeating-linear-gradient(0deg,transparent 0 22px,#91aa882e 22px 23px),repeating-linear-gradient(90deg,transparent 0 22px,#91aa882e 22px 23px);color:var(--ink);font-family:Georgia,serif}
+.shop{width:min(790px,100%);background:var(--cream);border:2px solid var(--green);border-radius:8px;box-shadow:5px 6px 0 #8a9c80;position:relative;overflow:hidden;text-align:center}
+.awning{display:flex;height:40px;filter:drop-shadow(0 3px 1px #4d50382b)}
+.awning i{flex:1;border-radius:0 0 50% 50% / 0 0 26% 26%;background:linear-gradient(#355842,#55735a 73%,#34533f 74%,#47694f);border-bottom:1px solid #536745}.awning i:nth-child(even){background:linear-gradient(#e9d6ab,#fff0cc 73%,#dbc79d 74%,#ecdeb9)}
+header{padding:27px 14px 6px}.date,footer,.room-label{font: bold 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.date{color:var(--wine)}h1{margin:8px 0 4px;font-family:"DM Serif Text",Georgia,serif;font-weight:normal;font-size:clamp(34px,6.8vw,63px);letter-spacing:-.055em;color:var(--green)}h1 em{color:var(--wine)}
+.intro{margin:6px auto 16px;font-size:17px}
+.rack{margin:20px 5% 26px;padding:0 8px 18px;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rack:before{content:"";position:absolute;left:0;right:0;height:7px;top:5px;background:linear-gradient(#886442,#cea879 40%,#886442 85%);border:1px solid #69543d;border-radius:5px}
+button{cursor:pointer;color:inherit}.item{min-width:0;border:0;background:none;padding:0 2px 7px;font:inherit;position:relative}.item canvas{transform-origin:50% 4%;transition:transform .22s}.item:hover canvas,.item:focus-visible canvas{transform:rotate(-3deg)}
+canvas{display:block;width:100%;image-rendering:pixelated}
+.tag{position:relative;display:block;width:fit-content;margin:3px auto 0;background:#fffcf2;padding:7px 10px;border:1px solid #c0ac8c;box-shadow:2px 2px 0 #dccbae;font:italic 17px Georgia,serif;transform:rotate(-2deg)}.item:nth-child(2) .tag{transform:rotate(2deg)}
+button:focus-visible{outline:3px solid #963c47;outline-offset:3px}
+footer{background:var(--green);color:#fff3d6;padding:14px;letter-spacing:.08em;text-transform:none}
+dialog{background:var(--cream);color:var(--ink);width:min(390px,92vw);max-height:92svh;overflow:auto;border:2px solid var(--green);border-radius:7px;text-align:center;padding:20px 23px;box-shadow:5px 5px 0 #1b322c52}dialog::backdrop{background:#263e32a3}.room-label{color:var(--wine);margin:0}.mirror{margin:14px auto 12px;width:min(205px,43vh);border:5px double #9e7951;border-radius:100px 100px 14px 14px;background:linear-gradient(117deg,#dce4d9 30%,#eff4e9 30% 38%,#dce4d9 38% 45%,#eff4e9 45% 49%,#dce4d9 49%);overflow:hidden}.mirror canvas{aspect-ratio:1/1.05}
+h2{margin:0;color:var(--green);font:italic 29px Georgia,serif}.message{font:17px/1.45 Georgia,serif;margin:10px auto 18px}#back{border:0;border-radius:3px;background:var(--green);color:var(--cream);font:bold 14px var(--mono);padding:12px 18px}
+@media(max-width:520px){body{padding:15px 8px}.rack{margin:19px 2% 13px;padding:0 2px 10px;gap:3px}.tag{font-size:15px;padding:6px 4px;min-height:45px;display:grid;place-items:center}.intro{font-size:16px}.awning{height:29px}}
+@media(prefers-reduced-motion:reduce){.item canvas{transition:none}.item:hover canvas,.item:focus-visible canvas{transform:none}}
+</style>
+</head>
+<body><main class="shop">
+<div class="awning" aria-hidden="true"></div>
+<header><div class="date">December 03 &nbsp;♡&nbsp; Heather Day</div><h1>The Little <em>Sweater Shop</em></h1><p class="intro">I picked out three for you. Tap one to try it on.</p></header>
+<div class="rack" aria-label="Sweater rack"></div>
+<footer>♡ &nbsp; Everything here is yours. &nbsp; ♡</footer>
+</main>
+<dialog aria-labelledby="choice" aria-describedby="message"><p class="room-label">The fitting room</p><div class="mirror"><canvas id="bear" width="130" height="137" aria-label="Teddy bear wearing your selected sweater" role="img"></canvas></div><h2 id="choice"></h2><p id="message" class="message"></p><button id="back" autofocus>Back to the rack</button></dialog>
+<script>
+const stock=[
+ {tag:'For cold mornings',base:'#617c93',light:'#adc3cd',dark:'#344d65',note:'For the mornings when the blanket wins. You can take this one with you when you finally get up.'},
+ {tag:'For bad days',base:'#be7857',light:'#ffe2a5',dark:'#884e3b',note:'Oversized sleeves for hiding your hands. An extra-soft shoulder for the days you need one.'},
+ {tag:'For when you miss me',base:'#a35764',light:'#ffd9c9',dark:'#723f50',note:'If we were in the same room, I’d hand you my sweater. Until then, consider this me saving you a seat.'}
+];
+function polygon(c,points,color,edge){
+ c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill();
+ if(edge){c.strokeStyle=edge;c.lineWidth=1.4;c.stroke()}
+}
+function stroke(c,points,color,width=1){
+ c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.stroke()
+}
+function oval(c,x,y,rx,ry,color){c.beginPath();c.ellipse(x,y,rx,ry,0,0,2*Math.PI);c.fillStyle=color;c.fill()}
+function knit(c,i){
+ const s=stock[i], shape=[[45,30],[52,27],[68,27],[76,30],[86,34],[108,75],[94,84],[80,62],[81,95],[76,99],[44,99],[39,96],[40,62],[26,83],[12,74],[34,35]];
+ polygon(c,shape,s.base,s.dark);c.save();c.clip();
+ for(let y=31;y<99;y+=4)for(let x=13;x<108;x+=4)stroke(c,[[x,y],[x+1,y+1],[x+2,y]],'#fff8d830');
+ if(i===0){
+  for(let y of [44,57])stroke(c,[[18,y],[104,y]],s.light,2);
+  for(let x=16;x<104;x+=10)polygon(c,[[x,50],[x+3,46],[x+6,50],[x+3,54]],'#f9ead4');
+ }else if(i===1){
+  for(let y of [46,61,76]){c.fillStyle='#e8ac77';c.fillRect(12,y,96,5);c.fillStyle='#ffe3ab';c.fillRect(12,y,96,2)}
+ }else{
+  for(let y of [46,63,80])for(let x=18+(y%2)*6;x<104;x+=14){
+   polygon(c,[[x,y],[x+2,y-1],[x+3,y+1],[x+5,y-1],[x+7,y],[x+7,y+2],[x+3,y+6],[x,y+2]],s.light)
+  }
+ }
+ const fold=c.createLinearGradient(30,0,88,0);
+ for(const [stop,col] of [[0,'#39231c22'],[.18,'#39231c39'],[.28,'#fffbd622'],[.65,'#fffbd600'],[.85,'#39231c30'],[1,'#39231c10']])fold.addColorStop(stop,col);
+ c.fillStyle=fold;c.fillRect(10,25,100,74);
+ c.fillStyle=s.dark;c.fillRect(38,93,46,7);for(let x=40;x<81;x+=3)stroke(c,[[x,93],[x,99]],s.base);c.restore();
+ polygon(c,[[46,30],[52,27],[68,27],[74,30],[70,36],[63,39],[56,39],[50,36]],s.dark);
+ stroke(c,[[48,31],[53,36],[60,38],[67,36],[72,31]],s.light,1.6)
+}
+function hanger(c){
+ c.strokeStyle='#655746';c.lineWidth=1.6;c.beginPath();c.arc(60,8,4,Math.PI,Math.PI*2.5);c.lineTo(60,18);c.stroke();
+ polygon(c,[[60,16],[89,32],[88,35],[60,22],[32,35],[31,32]],'#c59d6b','#856a49')
+}
+function teddy(i){
+ const c=document.querySelector('#bear').getContext('2d');c.clearRect(0,0,130,137);
+ oval(c,65,125,43,4,'#5367472e');
+ for(let x of [46,84]){oval(c,x,116,11,10,'#bc8c64');oval(c,x,120,12,6,'#d6aa7d')}
+ c.save();c.translate(5,13);knit(c,i);c.restore();
+ for(let x of [45,85]){oval(c,x,25,10,11,'#b58460');oval(c,x,25,6,7,'#d9af88')}
+ oval(c,65,37,25,22,'#cb9b71');oval(c,65,46,12,8,'#e9cba4');
+ for(let x of [55,75]){oval(c,x,37,2,2.6,'#3a342e');oval(c,x-.5,36.5,.55,.6,'#fff7e5')}
+ oval(c,65,43,3,2,'#534239');stroke(c,[[65,44],[65,47],[62,49],[60,48]],'#534239');stroke(c,[[65,47],[68,49],[70,48]],'#534239')
+}
+const rack=document.querySelector('.rack'),fittingRoom=document.querySelector('dialog');
+stock.forEach((s,i)=>{
+ const item=document.createElement('button'),art=document.createElement('canvas'),tag=document.createElement('span');
+ item.className='item';item.setAttribute('aria-haspopup','dialog');art.width=120;art.height=105;art.setAttribute('aria-hidden','true');tag.className='tag';tag.textContent=s.tag;
+ item.append(art,tag);rack.append(item);const c=art.getContext('2d');hanger(c);knit(c,i);
+ item.onclick=()=>{teddy(i);document.querySelector('#choice').textContent=s.tag;document.querySelector('#message').textContent=s.note;fittingRoom.showModal()}
+});
+document.querySelector('.awning').append(...Array.from({length:17},()=>document.createElement('i')));
+document.querySelector('#back').onclick=()=>fittingRoom.close();
+</script></body></html>
